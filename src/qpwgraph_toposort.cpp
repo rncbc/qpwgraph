@@ -1,7 +1,9 @@
 // qpwgraph_toposort.cpp
 //
 /****************************************************************************
-   Copyright (C) 2025, Mike Bourgeous. All rights reserved.
+   Copyright (C) 2021-2026, rncbc aka Rui Nuno Capela. All rights reserved.
+   Copyright (C) 2026, Alexander Ilves.
+   Copyright (C) 2025, Mike Bourgeous.
 
    This program is free software; you can redistribute it and/or
    modify it under the terms of the GNU General Public License
@@ -26,6 +28,7 @@
 #include "qpwgraph_connect.h"
 
 #include <QMap>
+
 #include <cmath>
 
 
@@ -41,11 +44,12 @@ qpwgraph_toposort::qpwgraph_toposort ( const QList<qpwgraph_node *>& nodes )
 
 // Rearrange nodes by type and connection using a topological ordering.
 // Nodes with no incoming connections go first, nodes with no outgoing
-// connections go last.  Nodes are arranged in columns based on their distance
-// in the graph from a source node.
+// connections go last.  Nodes are arranged in columns based on their
+// distance in the graph from a source node.
 //
-// Returns a Map from node pointer to position, without modifying the nodes.
-const QHash<qpwgraph_node *, QPointF>& qpwgraph_toposort::arrange ( const QRect& viewportRect )
+// Returns a map from node pointer to position, without modifying the nodes.
+const QHash<qpwgraph_node *, QPointF>&
+qpwgraph_toposort::arrange ( const QRect& viewportRect )
 {
 	// Sort nodes topologically, using heuristics to break cycles.
 	rankAndSort();
@@ -74,21 +78,23 @@ const QHash<qpwgraph_node *, QPointF>& qpwgraph_toposort::arrange ( const QRect&
 		ymin = qMin(ymin, n->pos().y());
 	}
 
-	// Calculate total space required for all columns plus margins, for
-	// expanding to fill viewport width.
+	// Calculate total space required for all columns plus margins,
+	// for expanding to fill viewport width.
 	qreal totalColumnWidths = 40.0;
 	foreach (qreal w, rankMaxWidth) {
 		totalColumnWidths += w;
 	}
 
 	// Place nodes based on topological sort
-	const qreal xpad = qMax(40.0, (viewportRect.width() - totalColumnWidths) / qMax(2, rankMaxWidth.size() - 1));
+	const qreal xpad
+		= qMax(40.0, (viewportRect.width() - totalColumnWidths)
+		/ qMax(2, rankMaxWidth.size() - 1));
 	const qreal ypad = 20.0;
 	qreal x = xmin, y = ymin;
 	int current_rank = m_nodeRanks[m_inputNodes.first()];
 	foreach (qpwgraph_node *node, m_inputNodes) {
 		if (m_nodeRanks[node] != current_rank) {
-			// End of a rank; reset Y and move to the next column
+			// End of a rank; reset Y and move to the next column.
 			y = ymin;
 
 			x += rankMaxWidth[current_rank] + xpad;
@@ -97,28 +103,33 @@ const QHash<qpwgraph_node *, QPointF>& qpwgraph_toposort::arrange ( const QRect&
 
 		const qreal w = node->boundingRect().width();
 		if (current_rank == 0) {
-			// Right-align sources
+			// Right-align sources...
 			m_newPositions[node] = QPointF(x + (rankMaxWidth[current_rank] - w), y);
 		} else if (current_rank == maxRank) {
-			// Left-align sinks
+			// Left-align sinks...
 			m_newPositions[node] = QPointF(x, y);
 		} else {
-			// Center-align everything else
+			// Center-align everything else...
 			m_newPositions[node] = QPointF(x + (rankMaxWidth[current_rank] - w) / 2, y);
 		}
 
 		y += node->boundingRect().height() + ypad;
 	}
 
-	// Move columns vertically for shorter and neater wires
-	for (int i = 1; i <= maxRank; i++) {
+	// Move columns vertically for shorter and neater wires.
+	for (int i = 0; i <= maxRank; i++) {
 		if (!rankNodes.contains(i)) {
 			continue;
 		}
 
 		// Sort each column by average connection source port Y value
-		// to place nodes vertically closer to their upstream nodes.
-		sortNodesByConnectionY(rankNodes[i]);
+		// (or child port Y for rank 0) to place nodes vertically
+		// closer to their upstream (downstream for rank 0) nodes.
+		if (i == 0) {
+			sortNodesByChildConnectionY(rankNodes[0]);
+		} else {
+			sortNodesByConnectionY(rankNodes[i]);
+		}
 
 		qreal minY = m_newPositions[rankNodes[i].first()].y();
 		foreach (qpwgraph_node *n, rankNodes[i]) {
@@ -131,10 +142,19 @@ const QHash<qpwgraph_node *, QPointF>& qpwgraph_toposort::arrange ( const QRect&
 			y += n->boundingRect().height() + ypad;
 		}
 
-		// Center each column's average input port Y value on the source ports' average Y value
-		qreal parentY = meanParentPortY(rankNodes[i], m_newPositions);
-		qreal inputY = meanInputPortY(rankNodes[i], m_newPositions);
-		qreal delta = inputY - parentY;
+		// Center each column's average local port Y value
+		// on the remote ports' average Y value.
+		qreal remoteY;
+		qreal localY;
+		if (i == 0) {
+			remoteY = meanChildPortY(rankNodes[i], m_newPositions);
+			localY = meanOutputPortY(rankNodes[i], m_newPositions);
+		} else {
+			remoteY = meanParentPortY(rankNodes[i], m_newPositions);
+			localY = meanInputPortY(rankNodes[i], m_newPositions);
+		}
+
+		qreal delta = localY - remoteY;
 		if (std::isfinite(delta)) {
 			foreach (qpwgraph_node *n, rankNodes[i]) {
 				QPointF &pos = m_newPositions[n];
@@ -147,8 +167,8 @@ const QHash<qpwgraph_node *, QPointF>& qpwgraph_toposort::arrange ( const QRect&
 }
 
 
-// Assigns ranks to and sorts the nodes given to the constructor.  Sort occurs
-// in-place in the inputNodes member variable.
+// Assigns ranks to and sorts the nodes given to the constructor;
+// sort occurs in-place in the inputNodes member variable.
 void qpwgraph_toposort::rankAndSort (void)
 {
 	foreach (qpwgraph_node *n, m_inputNodes) {
@@ -161,19 +181,19 @@ void qpwgraph_toposort::rankAndSort (void)
 		}
 	}
 
-	// Sort before for best cycle-breaking heuristics
+	// Sort before for best cycle-breaking heuristics.
 	sortNodesByRank(m_inputNodes);
 	m_unvisitedNodes.clear();
 	m_unvisitedNodes << m_inputNodes;
 
-	// Visit sources
+	// Visit sources...
 	foreach (qpwgraph_node *n, m_inputNodes) {
 		if (nodeIsEffectiveSource(n)) {
 			visitNode(QSet<qpwgraph_node *>(), n);
 		}
 	}
 
-	// Break cycles
+	// Break cycles...
 	while (!m_unvisitedNodes.empty()) {
 		qsizetype initialCount = m_unvisitedNodes.size();
 
@@ -186,7 +206,7 @@ void qpwgraph_toposort::rankAndSort (void)
 		}
 	}
 
-	// Place sink nodes at final rank
+	// Place sink nodes at final rank...
 	int sinkDepth = 2;
 	foreach (qpwgraph_node *n, m_inputNodes) {
 		if (nodeIsTrueSink(n)) {
@@ -201,12 +221,29 @@ void qpwgraph_toposort::rankAndSort (void)
 		}
 	}
 
+	// Move effective sources up to be one
+	// rank below their lowest rank child...
+	foreach (qpwgraph_node *n, m_inputNodes) {
+		if (nodeIsTrueSource(n) || !nodeIsEffectiveSource(n)) {
+			continue;
+		}
+
+		int firstChildRank = std::numeric_limits<int>::max();
+		foreach (qpwgraph_node *child, childNodes(n)) {
+			firstChildRank = qMin(firstChildRank, m_nodeRanks[child]);
+		}
+		if (firstChildRank != std::numeric_limits<int>::max()) {
+			m_nodeRanks[n] = qMax(m_nodeRanks[n], firstChildRank - 1);
+		}
+	}
+
 	// Sort again with computed ranks
 	sortNodesByRank(m_inputNodes);
 }
 
 
-// Depth-first iteration of all children of the given node to assign ranks.
+// Depth-first iteration of all children
+// of the given node to assign ranks.
 void qpwgraph_toposort::visitNode (
 	const QSet<qpwgraph_node *>& path, qpwgraph_node *n )
 {
@@ -231,7 +268,7 @@ void qpwgraph_toposort::visitNode (
 
 void qpwgraph_toposort::sortNodesByRank ( QList<qpwgraph_node *>& nodes )
 {
-	std::sort(nodes.begin(), nodes.end(),
+	std::stable_sort(nodes.begin(), nodes.end(),
 		[this](qpwgraph_node *n1, qpwgraph_node *n2)
 			{ return compareNodes(n1, n2); });
 }
@@ -239,9 +276,17 @@ void qpwgraph_toposort::sortNodesByRank ( QList<qpwgraph_node *>& nodes )
 
 void qpwgraph_toposort::sortNodesByConnectionY ( QList<qpwgraph_node *>& nodes )
 {
-	std::sort(nodes.begin(), nodes.end(),
+	std::stable_sort(nodes.begin(), nodes.end(),
 		[this](qpwgraph_node *n1, qpwgraph_node *n2)
-			{ return compareNodesByConnectionLocation(n1, n2); });
+			{ return compareNodesByConnection(n1, n2); });
+}
+
+
+void qpwgraph_toposort::sortNodesByChildConnectionY ( QList<qpwgraph_node *>& nodes )
+{
+	std::stable_sort(nodes.begin(), nodes.end(),
+		[this](qpwgraph_node *n1, qpwgraph_node *n2)
+			{ return compareNodesByChildConnection(n1, n2); });
 }
 
 
@@ -259,7 +304,8 @@ qsizetype qpwgraph_toposort::countOutputPorts ( qpwgraph_node *n )
 }
 
 
-// Counts connections that do not have the same source and destination node
+// Counts connections that do not have
+// the same source and destination node.
 qsizetype qpwgraph_toposort::countExternalConnections (
 	qpwgraph_node *n, bool is_input )
 {
@@ -301,8 +347,10 @@ bool qpwgraph_toposort::nodeIsTrueSink ( qpwgraph_node *n )
 }
 
 
-// Returns all nodes directly connected to output ports of the given node
-QSet<qpwgraph_node *> qpwgraph_toposort::childNodes ( qpwgraph_node *n )
+// Returns all nodes directly connected
+// to output ports of the given node.
+QSet<qpwgraph_node *>
+qpwgraph_toposort::childNodes ( qpwgraph_node *n )
 {
 	auto children = QSet<qpwgraph_node *>();
 
@@ -331,7 +379,8 @@ QSet<qpwgraph_node *> qpwgraph_toposort::childNodes ( qpwgraph_node *n )
 }
 
 
-QSet<qpwgraph_port *> qpwgraph_toposort::connectedParentPorts ( qpwgraph_node *n )
+QSet<qpwgraph_port *>
+qpwgraph_toposort::connectedParentPorts ( qpwgraph_node *n )
 {
 	QSet<qpwgraph_port *> portList;
 
@@ -365,7 +414,43 @@ QSet<qpwgraph_port *> qpwgraph_toposort::connectedParentPorts ( qpwgraph_node *n
 }
 
 
-QSet<qpwgraph_port *> qpwgraph_toposort::connectedInputPorts ( qpwgraph_node *n )
+QSet<qpwgraph_port *>
+qpwgraph_toposort::connectedChildPorts ( qpwgraph_node *n )
+{
+	QSet<qpwgraph_port *> portList;
+
+	foreach (qpwgraph_port *p, n->ports()) {
+		if (!p->isOutput()) {
+			continue;
+		}
+
+		foreach (qpwgraph_connect *c, p->connects()) {
+			qpwgraph_node *n1 = c->port1()->portNode();
+			qpwgraph_node *n2 = c->port2()->portNode();
+			if (n1 == n2) {
+				// self feedback
+				continue;
+			}
+
+			if (m_nodeRanks[n1] < m_nodeRanks[n] || m_nodeRanks[n2] < m_nodeRanks[n]) {
+				// left-pointing edge in a cycle
+				continue;
+			}
+
+			if (c->port1()->portNode() == n) {
+				portList << c->port2();
+			} else {
+				portList << c->port1();
+			}
+		}
+	}
+
+	return portList;
+}
+
+
+QSet<qpwgraph_port *>
+qpwgraph_toposort::connectedInputPorts ( qpwgraph_node *n )
 {
 	QSet<qpwgraph_port *> portList;
 
@@ -382,7 +467,8 @@ QSet<qpwgraph_port *> qpwgraph_toposort::connectedInputPorts ( qpwgraph_node *n 
 				continue;
 			}
 
-			if (m_nodeRanks[n1] > m_nodeRanks[n] || m_nodeRanks[n2] > m_nodeRanks[n]) {
+			if (m_nodeRanks[n1] > m_nodeRanks[n] ||
+				m_nodeRanks[n2] > m_nodeRanks[n]) {
 				// left-pointing edge in a cycle
 				continue;
 			}
@@ -395,7 +481,39 @@ QSet<qpwgraph_port *> qpwgraph_toposort::connectedInputPorts ( qpwgraph_node *n 
 }
 
 
-bool qpwgraph_toposort::compareNodes(qpwgraph_node *n1, qpwgraph_node *n2)
+QSet<qpwgraph_port *>
+qpwgraph_toposort::connectedOutputPorts ( qpwgraph_node *n )
+{
+	QSet<qpwgraph_port *> portList;
+
+	foreach (qpwgraph_port *p, n->ports()) {
+		if (!p->isOutput()) {
+			continue;
+		}
+
+		foreach (qpwgraph_connect *c, p->connects()) {
+			qpwgraph_node *n1 = c->port1()->portNode();
+			qpwgraph_node *n2 = c->port2()->portNode();
+			if (n1 == n2) {
+				// self feedback
+				continue;
+			}
+
+			if (m_nodeRanks[n1] < m_nodeRanks[n] || m_nodeRanks[n2] < m_nodeRanks[n]) {
+				// left-pointing edge in a cycle
+				continue;
+			}
+
+			portList << p;
+		}
+	}
+
+	return portList;
+}
+
+
+bool qpwgraph_toposort::compareNodes (
+	qpwgraph_node *n1, qpwgraph_node *n2 )
 {
 	if (m_nodeRanks[n1] < m_nodeRanks[n2]) {
 		return true;
@@ -445,10 +563,11 @@ bool qpwgraph_toposort::compareNodes(qpwgraph_node *n1, qpwgraph_node *n2)
 }
 
 
-bool qpwgraph_toposort::compareNodesByConnectionLocation (
+bool qpwgraph_toposort::compareNodesByConnection (
 	qpwgraph_node *n1, qpwgraph_node *n2 )
 {
-	// Compare port types first so that e.g. MIDI-only nodes still appear above audio nodes
+	// Compare port types first so that e.g. MIDI-only
+	// nodes still appear above audio nodes
 	if (n1->ports().empty() && !n2->ports().empty()) {
 		return true;
 	}
@@ -465,8 +584,36 @@ bool qpwgraph_toposort::compareNodesByConnectionLocation (
 		}
 	}
 
-	// Compare source port locations
-	return meanParentPortY({n1}, m_newPositions) < meanParentPortY({n2}, m_newPositions);
+	// Compare source port locations.
+	return meanParentPortY({n1}, m_newPositions)
+		 < meanParentPortY({n2}, m_newPositions);
+}
+
+
+bool qpwgraph_toposort::compareNodesByChildConnection (
+	qpwgraph_node *n1, qpwgraph_node *n2 )
+{
+	// Compare port types first so that e.g. MIDI-only
+	// nodes still appear above audio nodes
+	if (n1->ports().empty() && !n2->ports().empty()) {
+		return true;
+	}
+	if (n2->ports().empty() && !n1->ports().empty()) {
+		return false;
+	}
+
+	if (!(n1->ports().empty() || n2->ports().empty())) {
+		if (n1->ports().first()->portType() < n2->ports().first()->portType()) {
+			return true;
+		}
+		if (n2->ports().first()->portType() < n1->ports().first()->portType()) {
+			return false;
+		}
+	}
+
+	// Compare connected child port locations
+	return meanChildPortY({n1}, m_newPositions)
+		 < meanChildPortY({n2}, m_newPositions);
 }
 
 
@@ -501,6 +648,20 @@ qreal qpwgraph_toposort::meanParentPortY (
 }
 
 
+qreal qpwgraph_toposort::meanChildPortY (
+	const QList<qpwgraph_node *>& nodes,
+	const QHash<qpwgraph_node *, QPointF>& positions )
+{
+	auto ports = QSet<qpwgraph_port *>();
+
+	foreach (qpwgraph_node *n, nodes) {
+		ports |= connectedChildPorts(n);
+	}
+
+	return meanPortY(ports, positions);
+}
+
+
 qreal qpwgraph_toposort::meanInputPortY (
 	const QList<qpwgraph_node *>& nodes,
 	const QHash<qpwgraph_node *, QPointF>& positions )
@@ -509,6 +670,20 @@ qreal qpwgraph_toposort::meanInputPortY (
 
 	foreach (qpwgraph_node *n, nodes) {
 		ports |= connectedInputPorts(n);
+	}
+
+	return meanPortY(ports, positions);
+}
+
+
+qreal qpwgraph_toposort::meanOutputPortY (
+	const QList<qpwgraph_node *>& nodes,
+	const QHash<qpwgraph_node *, QPointF>& positions )
+{
+	auto ports = QSet<qpwgraph_port *>();
+
+	foreach (qpwgraph_node *n, nodes) {
+		ports |= connectedOutputPorts(n);
 	}
 
 	return meanPortY(ports, positions);

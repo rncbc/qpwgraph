@@ -3,6 +3,12 @@ qpwgraph - A PipeWire Graph Qt GUI Interface
 
 ChangeLog
 
+GIT HEAD
+
+- View/Arrange Nodes (topological sort): make less visually
+  cluttered graph layouts (by Alexander Ilves). (EXPERIMENTAL)
+
+
 1.0.5  2026-11-12  A Mid-Fall'26 Release.
 
 - Recover from a stale single-instance key instead of exiting 2.

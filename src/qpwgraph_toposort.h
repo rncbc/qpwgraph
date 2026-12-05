@@ -1,7 +1,9 @@
 // qpwgraph_toposort.h
 //
 /****************************************************************************
-   Copyright (C) 2025, Mike Bourgeous. All rights reserved.
+   Copyright (C) 2021-2026, rncbc aka Rui Nuno Capela. All rights reserved.
+   Copyright (C) 2026, Alexander Ilves.
+   Copyright (C) 2025, Mike Bourgeous.
 
    This program is free software; you can redistribute it and/or
    modify it under the terms of the GNU General Public License
@@ -32,11 +34,11 @@
 // qpwgraph_toposort -- Topological sort and related code for graph nodes decl.
 //
 
-// Contains code for topologically sorting nodes, as well as arranging those
-// nodes based on the sort.
+// Contains code for topologically sorting nodes,
+// as well arranging those nodes based on the sort.
 //
-// This class is non-reentrant, so use each instance just once from a single
-// function.
+// This class is non-reentrant, so use each instance
+// just once from a single function.
 class qpwgraph_toposort
 {
 public:
@@ -44,8 +46,9 @@ public:
 	//Constructor.
 	qpwgraph_toposort(const QList<qpwgraph_node *>& nodes);
 
-	// Call this to perform ranking and node arrangement.  Returns the map
-	// of new positions without applying those positions to the nodes.
+	// Call this to perform ranking and node arrangement.
+	// Returns the map of new positions without applying
+	// those positions to the nodes.
 	const QHash<qpwgraph_node *, QPointF>& arrange(const QRect& viewportRect);
 
 protected:
@@ -55,6 +58,7 @@ protected:
 
 	void sortNodesByRank(QList<qpwgraph_node *>& nodes);
 	void sortNodesByConnectionY(QList<qpwgraph_node *>& nodes);
+	void sortNodesByChildConnectionY(QList<qpwgraph_node *>& nodes);
 
 	static qsizetype countInputPorts(qpwgraph_node *n);
 	static qsizetype countOutputPorts(qpwgraph_node *n);
@@ -69,15 +73,24 @@ protected:
 	static QSet<qpwgraph_node *> childNodes(qpwgraph_node *n);
 
 	QSet<qpwgraph_port *> connectedParentPorts(qpwgraph_node *n);
+	QSet<qpwgraph_port *> connectedChildPorts(qpwgraph_node *n);
 	QSet<qpwgraph_port *> connectedInputPorts(qpwgraph_node *n);
 	QSet<qpwgraph_port *> connectedOutputPorts(qpwgraph_node *n);
 
-	qreal meanPortY(const QSet<qpwgraph_port *>& ports, const QHash<qpwgraph_node *, QPointF>& positions);
-	qreal meanParentPortY(const QList<qpwgraph_node *>& nodes, const QHash<qpwgraph_node *, QPointF>& positions);
-	qreal meanInputPortY(const QList<qpwgraph_node *>& nodes, const QHash<qpwgraph_node *, QPointF>& positions);
+	qreal meanPortY(const QSet<qpwgraph_port *>& ports,
+		const QHash<qpwgraph_node *, QPointF>& positions);
+	qreal meanParentPortY(const QList<qpwgraph_node *>& nodes,
+		const QHash<qpwgraph_node *, QPointF>& positions);
+	qreal meanChildPortY(const QList<qpwgraph_node *>& nodes,
+		const QHash<qpwgraph_node *, QPointF>& positions);
+	qreal meanInputPortY(const QList<qpwgraph_node *>& nodes,
+		const QHash<qpwgraph_node *, QPointF>& positions);
+	qreal meanOutputPortY(const QList<qpwgraph_node *>& nodes,
+		const QHash<qpwgraph_node *, QPointF>& positions);
 
 	bool compareNodes(qpwgraph_node *n1, qpwgraph_node *n2);
-	bool compareNodesByConnectionLocation(qpwgraph_node *n1, qpwgraph_node *n2);
+	bool compareNodesByConnection(qpwgraph_node *n1, qpwgraph_node *n2);
+	bool compareNodesByChildConnection(qpwgraph_node *n1, qpwgraph_node *n2);
 
 private:
 
@@ -90,5 +103,6 @@ private:
 };
 
 #endif /* __qpwgraph_toposort_h */
+
 
 // end of qpwgraph_toposort.h
