@@ -5,6 +5,9 @@ ChangeLog
 
 GIT HEAD
 
+- Add a layered layout as an alternative way to arrange nodes:
+  Sugiyama layout. (by ArturoAtomplay) (EXPERIMENTAL)
+
 - View/Arrange Nodes (topological sort): make less visually
   cluttered graph layouts (by Alexander Ilves). (EXPERIMENTAL)
 

@@ -559,6 +559,7 @@ qpwgraph_main::~qpwgraph_main (void)
 
 //	delete m_patchbay_names;
 
+	delete m_arrange_algorithm;
 	delete m_sort_order;
 	delete m_sort_type;
 
@@ -674,6 +675,9 @@ void qpwgraph_main::updateOptions ( bool prompt )
 		m_alsamidi = nullptr;
 	}
 #endif
+
+	m_ui.graphCanvas->setArrangeAlgorithm(
+		qpwgraph_canvas::ArrangeAlgorithm(m_config->arrangeAlgorithm()));
 
 	m_ui.graphCanvas->setFilterNodesEnabled(m_config->isFilterNodesEnabled());
 	m_ui.graphCanvas->setFilterNodesList(m_config->filterNodesList());
@@ -2043,6 +2047,7 @@ void qpwgraph_main::saveState (void)
 	m_config->setSortOrder(int(qpwgraph_port::sortOrder()));
 	m_config->setRepelOverlappingNodes(m_ui.viewRepelOverlappingNodesAction->isChecked());
 	m_config->setConnectThroughNodes(m_ui.viewConnectThroughNodesAction->isChecked());
+	m_config->setArrangeAlgorithm(int(m_ui.graphCanvas->arrangeAlgorithm()));
 
 	m_config->setStatusbar(m_ui.StatusBar->isVisible());
 	m_config->setToolbar(m_ui.graphToolbar->isVisible());

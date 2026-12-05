@@ -24,6 +24,7 @@
 #include "qpwgraph_connect.h"
 #include "qpwgraph_patchbay.h"
 #include "qpwgraph_toposort.h"
+#include "qpwgraph_layout.h"
 
 #include <QGraphicsScene>
 #include <QRegularExpression>
@@ -73,6 +74,7 @@ qpwgraph_canvas::qpwgraph_canvas ( QWidget *parent )
 		m_patchbay(nullptr), m_patchbay_edit(false),
 		m_patchbay_autopin(true), m_patchbay_autodisconnect(false),
 		m_selected_nodes(0), m_repel_overlapping_nodes(false),
+		m_arrange_algorithm(ArrangeToposort),
 		m_rename_item(nullptr), m_rename_editor(nullptr), m_renamed(0),
 		m_search_editor(nullptr), m_filter_enabled(false),
 		m_merger_enabled(false)
@@ -1975,7 +1977,20 @@ void qpwgraph_canvas::repelOverlappingNodesAll (
 }
 
 
-// Node rearrangement by topological sort.
+// Node arrangement algorithm...
+void qpwgraph_canvas::setArrangeAlgorithm ( ArrangeAlgorithm algorithm )
+{
+	m_arrange_algorithm = algorithm;
+}
+
+
+qpwgraph_canvas::ArrangeAlgorithm qpwgraph_canvas::arrangeAlgorithm (void) const
+{
+	return m_arrange_algorithm;
+}
+
+
+// Node rearrangement, by topological sort or Sugiyama layout.
 //
 void qpwgraph_canvas::arrangeNodes (void)
 {
@@ -1991,8 +2006,14 @@ void qpwgraph_canvas::arrangeNodes (void)
 	if (nodes.size() < 2)
 		return;
 
-	qpwgraph_toposort topo(nodes);
-	auto newPositions = topo.arrange(QGraphicsView::viewport()->rect());
+	QHash<qpwgraph_node *, QPointF> newPositions;
+	if (m_arrange_algorithm == ArrangeSugiyama) {
+		qpwgraph_layout layout(nodes);
+		newPositions = layout.arrange();
+	} else {
+		qpwgraph_toposort topo(nodes);
+		newPositions = topo.arrange(QGraphicsView::viewport()->rect());
+	}
 
 	qpwgraph_move_command *mc = new qpwgraph_move_command(this, newPositions);
 

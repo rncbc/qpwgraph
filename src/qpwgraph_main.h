@@ -254,6 +254,7 @@ private:
 
 	QActionGroup *m_sort_type;
 	QActionGroup *m_sort_order;
+	QActionGroup *m_arrange_algorithm;
 
 	QString m_patchbay_dir;
 	QString m_patchbay_path;

@@ -179,6 +179,12 @@ public:
 	void repelOverlappingNodesAll(
 		qpwgraph_move_command *move_command = nullptr);
 
+	// Node arrangement algorithm...
+	enum ArrangeAlgorithm { ArrangeToposort = 0, ArrangeSugiyama = 1 };
+
+	void setArrangeAlgorithm(ArrangeAlgorithm algorithm);
+	ArrangeAlgorithm arrangeAlgorithm() const;
+
 	// Graph colors management.
 	void setPortTypeColor(uint port_type, const QColor& color);
 	const QColor& portTypeColor(uint port_type);
@@ -366,6 +372,8 @@ private:
 	int m_selected_nodes;
 
 	bool m_repel_overlapping_nodes;
+
+	ArrangeAlgorithm m_arrange_algorithm;
 
 	// Graph port colors.
 	QHash<uint, QColor> m_port_colors;

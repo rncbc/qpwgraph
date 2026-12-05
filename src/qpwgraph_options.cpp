@@ -80,6 +80,7 @@ qpwgraph_options::qpwgraph_options ( qpwgraph_main *parent )
 		m_ui.AlsaMidiEnabledCheckBox->setChecked(
 			config->isAlsaMidiEnabled());
 	#endif
+		m_ui.ArrangeAlgorithmComboBox->setCurrentIndex(config->arrangeAlgorithm());
 		resetCustomColorThemes(config->customColorTheme());
 		resetCustomStyleThemes(config->customStyleTheme());
 	}
@@ -151,6 +152,10 @@ qpwgraph_options::qpwgraph_options ( qpwgraph_main *parent )
 		SIGNAL(stateChanged(int)),
 		SLOT(changed()));
 #endif
+
+	QObject::connect(m_ui.ArrangeAlgorithmComboBox,
+		SIGNAL(activated(int)),
+		SLOT(changed()));
 
 	QObject::connect(m_ui.FilterNodesEnabledCheckBox,
 		SIGNAL(stateChanged(int)),
@@ -269,6 +274,8 @@ void qpwgraph_options::accept (void)
 		config->setAlsaMidiEnabled(
 			m_ui.AlsaMidiEnabledCheckBox->isChecked());
 	#endif
+		config->setArrangeAlgorithm(
+			m_ui.ArrangeAlgorithmComboBox->currentIndex());
 		if (m_dirty_filter > 0) {
 			config->setFilterNodesEnabled(
 				m_ui.FilterNodesEnabledCheckBox->isChecked());

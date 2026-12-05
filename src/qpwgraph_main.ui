@@ -191,6 +191,7 @@
     <addaction name="viewConnectThroughNodesAction"/>
     <addaction name="separator"/>
     <addaction name="viewArrangeNodesAction"/>
+    <addaction name="viewArrangeMenu"/>
     <addaction name="separator"/>
     <addaction name="viewRefreshAction"/>
     <addaction name="separator"/>
@@ -1254,10 +1255,10 @@
     <string>Arrange Nodes</string>
    </property>
    <property name="toolTip">
-    <string>Arrange nodes (topological sort)</string>
+    <string>Arrange selected nodes</string>
    </property>
    <property name="statusTip">
-    <string>Use topological sort to arrange selected nodes following signal path from left to right.</string>
+    <string>Arrange selected nodes following signal path from left to right (see Arrange Algorithm).</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+R</string>
