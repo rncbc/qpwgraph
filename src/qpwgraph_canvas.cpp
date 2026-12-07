@@ -1060,7 +1060,7 @@ void qpwgraph_canvas::keyPressEvent ( QKeyEvent *event )
 {
 	if (event->key() == Qt::Key_Escape) {
 		m_scene->clearSelection();
-		m_search_editor->editingFinished();
+		emit m_search_editor->editingFinished();
 		clear();
 		emit changed();
 	}
@@ -1545,7 +1545,7 @@ bool qpwgraph_canvas::restoreState (void)
 	cleanupNodeNames(NodeAliasesGroup);
 #endif
 	m_settings->beginGroup(ColorsGroup);
-	const QRegularExpression rx("^0x");
+	static QRegularExpression rx("^0x");
 	QStringListIterator key(m_settings->childKeys());
 	while (key.hasNext()) {
 		const QString& sKey = key.next();
@@ -1847,7 +1847,7 @@ void qpwgraph_canvas::searchTextChanged ( const QString& text )
 	if (!rx.isValid())
 		return;
 
-	for (qpwgraph_node *node : m_nodes) {
+	foreach (qpwgraph_node *node, m_nodes) {
 		if (rx.match(node->nodeTitle()).hasMatch()) {
 			node->setSelected(true);
 			QGraphicsView::ensureVisible(node);
@@ -2131,7 +2131,7 @@ void qpwgraph_canvas::cleanupNodeNames ( const char *group )
 		return;
 
 	m_settings->beginGroup(group);
-	const QRegularExpression rx("\\-([0-9]+).*$");
+	static QRegularExpression rx("\\-([0-9]+).*$");
 	QHash<QString, QVariant> keys;
 	QStringListIterator iter(m_settings->childKeys());
 	while (iter.hasNext()) {
@@ -2166,7 +2166,7 @@ void qpwgraph_canvas::cleanupNodeNames ( const char *group )
 
 bool qpwgraph_canvas::cleanupNodeName ( QString& name )
 {
-	const QRegularExpression rx("^.+( \\[.+\\])[^ ]*$");
+	static QRegularExpression rx("^.+( \\[.+\\])[^ ]*$");
 	const QRegularExpressionMatch& mx = rx.match(name);
 	if (mx.hasMatch()) {
 		name.remove(mx.captured(1));
