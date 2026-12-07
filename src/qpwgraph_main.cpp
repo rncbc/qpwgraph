@@ -559,7 +559,6 @@ qpwgraph_main::~qpwgraph_main (void)
 
 //	delete m_patchbay_names;
 
-	delete m_arrange_algorithm;
 	delete m_sort_order;
 	delete m_sort_type;
 
