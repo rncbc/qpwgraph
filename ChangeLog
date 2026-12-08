@@ -5,6 +5,8 @@ ChangeLog
 
 GIT HEAD
 
+- Arrange the whole graph when nothing is selected.
+
 - Add a layered layout as an alternative way to arrange nodes:
   Sugiyama layout. (by ArturoAtomplay) (EXPERIMENTAL)
 

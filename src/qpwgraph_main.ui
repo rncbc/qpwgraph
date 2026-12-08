@@ -1255,10 +1255,10 @@
     <string>Arrange Nodes</string>
    </property>
    <property name="toolTip">
-    <string>Arrange selected nodes</string>
+    <string>Arrange nodes (selected or all)</string>
    </property>
    <property name="statusTip">
-    <string>Arrange selected nodes following signal path from left to right (see Arrange Algorithm).</string>
+    <string>Arrange the selected nodes, or the whole graph when none is selected, following signal path from left to right.</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+R</string>

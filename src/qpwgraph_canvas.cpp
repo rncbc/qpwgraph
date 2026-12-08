@@ -465,9 +465,14 @@ bool qpwgraph_canvas::canRenameItem (void) const
 
 bool qpwgraph_canvas::canArrangeNodes (void) const
 {
+	// Arranges the selected nodes, or the whole graph if nothing is.
+	const QList<QGraphicsItem *> items = m_scene->selectedItems();
+	if (items.isEmpty())
+		return (m_nodes.size() > 1);
+
 	int n = 0;
 
-	foreach (QGraphicsItem *item, m_scene->selectedItems()) {
+	foreach (QGraphicsItem *item, items) {
 		if (item->type() == qpwgraph_node::Type && ++n > 1)
 			return true;
 	}
@@ -2003,6 +2008,10 @@ void qpwgraph_canvas::arrangeNodes (void)
 		}
 	}
 
+	// Nothing selected: arrange the whole graph...
+	const bool all = nodes.isEmpty();
+	if (all)
+		nodes = m_nodes;
 	if (nodes.size() < 2)
 		return;
 
@@ -2021,7 +2030,8 @@ void qpwgraph_canvas::arrangeNodes (void)
 		n->setPos(newPositions.value(n));
 	}
 
-	if (isRepelOverlappingNodes()) {
+	// A partial arrangement may land on top of the other nodes...
+	if (!all && isRepelOverlappingNodes()) {
 		foreach (qpwgraph_node *node, nodes)
 			repelOverlappingNodes(node, mc);
 	}
