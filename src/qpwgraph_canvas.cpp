@@ -1844,21 +1844,35 @@ void qpwgraph_canvas::searchTextChanged ( const QString& text )
 {
 	clearSelection();
 
-	if (text.isEmpty())
+	QPalette pal;
+
+	if (text.isEmpty()) {
+		m_search_editor->setPalette(pal);
 		return;
+	}
+
+	int nmatch = 0;
 
 	const QRegularExpression& rx
 		= QRegularExpression(text, QRegularExpression::CaseInsensitiveOption);
-	if (!rx.isValid())
-		return;
-
-	foreach (qpwgraph_node *node, m_nodes) {
-		if (rx.match(node->nodeTitle()).hasMatch()) {
-			node->setSelected(true);
-			QGraphicsView::ensureVisible(node);
+	if (rx.isValid()) {
+		foreach (qpwgraph_node *node, m_nodes) {
+			if (rx.match(node->nodeTitle()).hasMatch()) {
+				node->setSelected(true);
+				QGraphicsView::ensureVisible(node);
+				++nmatch;
+			}
 		}
 	}
 
+	const QColor base = pal.base().color();
+	QColor color = (nmatch > 0 ? Qt::darkGreen : Qt::darkRed);
+	color.setRgb(
+		(color.red()   + base.red())   / 2,
+		(color.green() + base.green()) / 2,
+		(color.blue()  + base.blue())  / 2);
+	pal.setColor(QPalette::Base, color);
+	m_search_editor->setPalette(pal);
 }
 
 
@@ -1876,6 +1890,7 @@ void qpwgraph_canvas::searchEditingFinished (void)
 void qpwgraph_canvas::startSearchEditor ( const QString& text )
 {
 	m_search_editor->setEnabled(true);
+	m_search_editor->setPalette(QPalette());
 	m_search_editor->setText(text);
 	m_search_editor->raise();
 	m_search_editor->show();
