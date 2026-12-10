@@ -3,7 +3,7 @@ qpwgraph - A PipeWire Graph Qt GUI Interface
 
 ChangeLog
 
-GIT HEAD
+1.1.0  2026-12-10  A Late Autumn'26 Release.
 
 - Edit/Find... search field is now color-coded on whether any
   matching nodes are found (green) or else (red).
@@ -11,10 +11,10 @@ GIT HEAD
 - Arrange the whole graph when nothing is selected.
 
 - Add a layered layout as an alternative way to arrange nodes:
-  Sugiyama layout. (by ArturoAtomplay) (EXPERIMENTAL)
+  Sugiyama layout. (by ArturoAtomplay)
 
 - View/Arrange Nodes (topological sort): make less visually
-  cluttered graph layouts (by Alexander Ilves). (EXPERIMENTAL)
+  cluttered graph layouts (by Alexander Ilves).
 
 
 1.0.5  2026-11-12  A Mid-Fall'26 Release.

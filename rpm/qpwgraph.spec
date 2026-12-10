@@ -17,8 +17,8 @@
 
 Summary:	A PipeWire Graph Qt GUI Interface
 Name:		qpwgraph
-Version:	1.0.5
-Release:	6.1
+Version:	1.1.0
+Release:	7.1
 License:	GPL-2.0-or-later
 Group:		Productivity/Multimedia/Sound/Midi
 Source:		%{name}-%{version}.tar.gz
@@ -108,15 +108,5 @@ cmake --install build
 
 
 %changelog
-* Thu Nov 12 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.0.5
-- A mid-fall'26 release.
-* Wed Aug 26 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.0.4
-- A mid-summer'26 release.
-* Tue Jul 14 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.0.3
-- A summer'26 release.
-* Sat May 23 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.0.2
-- A mid-spring'26 release.
-* Tue Apr 21 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.0.1
-- A spring'26 release.
-* Tue Mar 17 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.0.0
-- An early-spring'26 release.
+* Thu Dec 10 2026 Rui Nuno Capela <rncbc@rncbc.org> 1.1.0
+- A Late Autumn'26 Release.

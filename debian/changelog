@@ -1,35 +1,5 @@
-qpwgraph (1.0.5-6.1) unstable; urgency=low
+qpwgraph (1.1.0-7.1) unstable; urgency=low
 
-  * A mid-fall'26 release.
+  * A Late Autumn'26 Release.
 
- -- Rui Nuno Capela <rncbc@rncbc.org>  Thu, 12 Nov 2026 18:00:00 +0000
-
-qpwgraph (1.0.4-5.1) unstable; urgency=low
-
-  * A mid-summer'26 release.
-
- -- Rui Nuno Capela <rncbc@rncbc.org>  Wed, 26 Jul 2026 18:00:00 +0100
-
-qpwgraph (1.0.3-4.1) unstable; urgency=low
-
-  * A summer'26 release.
-
- -- Rui Nuno Capela <rncbc@rncbc.org>  Tue, 14 Jul 2026 18:00:00 +0100
-
-qpwgraph (1.0.2-3.1) unstable; urgency=low
-
-  * A mid-spring'26 release.
-
- -- Rui Nuno Capela <rncbc@rncbc.org>  Sat, 23 May 2026 18:00:00 +0100
-
-qpwgraph (1.0.1-2.1) unstable; urgency=low
-
-  * A spring'26 release.
-
- -- Rui Nuno Capela <rncbc@rncbc.org>  Tue, 21 Apr 2026 18:00:00 +0100
-
-qpwgraph (1.0.0-1.1) unstable; urgency=low
-
-  * An early-spring'26 release.
-
- -- Rui Nuno Capela <rncbc@rncbc.org>  Tue, 17 Mar 2026 18:00:00 +0000
+ -- Rui Nuno Capela <rncbc@rncbc.org>  Thu, 10 Dec 2026 18:00:00 +0000
